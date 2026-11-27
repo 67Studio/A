@@ -1,4 +1,4 @@
--- NovaUI v2.1.8 (FIXED + Notify + ph.png + safeDisconnect)
+-- NovaUI v2.1.8 (FIXED + Notify + ph.png + safeDisconnect) + Minimize pequeño + borde arcoíris
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
@@ -1217,7 +1217,8 @@ function lib:MakeWindow(cfg)
         local btnProps = type(mcfg.Button) == "table" and table.clone(mcfg.Button) or {}
         local image = mcfg.Image or mcfg.Icon or btnProps.Image or DEFAULT_MIN_BTN_IMAGE
         btnProps.Image = nil
-        local size = tonumber(mcfg.Size) or 44
+        -- más pequeño: default 34 y lo limitamos para que no se agrande demasiado
+        local size = math.clamp(tonumber(mcfg.Size) or 34, 20, 40)
 
         if floatBtn then floatBtn:Destroy() end
         local btn = mk("ImageButton", {
@@ -1248,10 +1249,40 @@ function lib:MakeWindow(cfg)
         setImage(image)
 
         local corner = build("round", btn, mcfg.Circle == false and 10 or size)
-        local stroke = build("outline", btn, "Accent", 2)
+
+        -- ===== borde arcoíris animado =====
+        local strokeThickness = (type(mcfg.Stroke) == "table" and tonumber(mcfg.Stroke.Thickness)) or 2
+        local stroke = build("outline", btn, "Stroke", strokeThickness)
+        lib.Instances[stroke] = nil          -- lo sacamos del sistema de temas para que no pise el arcoíris
+        stroke.Color = Color3.new(1, 1, 1)   -- base blanca para que el degradado muestre colores puros
+
+        local rainbow = Instance.new("UIGradient")
+        rainbow.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.00, rgb(255, 0, 0)),
+            ColorSequenceKeypoint.new(0.17, rgb(255, 150, 0)),
+            ColorSequenceKeypoint.new(0.34, rgb(255, 255, 0)),
+            ColorSequenceKeypoint.new(0.50, rgb(0, 255, 0)),
+            ColorSequenceKeypoint.new(0.67, rgb(0, 180, 255)),
+            ColorSequenceKeypoint.new(0.84, rgb(150, 0, 255)),
+            ColorSequenceKeypoint.new(1.00, rgb(255, 0, 0)),
+        })
+        rainbow.Parent = stroke
+
+        local rainbowConn = RunService.Heartbeat:Connect(function(dt)
+            if not stroke.Parent then
+                rainbowConn:Disconnect()
+                return
+            end
+            rainbow.Rotation = (rainbow.Rotation + 90 * dt) % 360
+        end)
+        table.insert(trash, rainbowConn)
+        -- respeta la transparencia que le pases en Stroke, pero no el Color (lo lleva el arcoíris)
+        if type(mcfg.Stroke) == "table" and mcfg.Stroke.Transparency ~= nil then
+            stroke.Transparency = mcfg.Stroke.Transparency
+        end
+
         apply(btn, btnProps)
         apply(corner, mcfg.Corner)
-        apply(stroke, mcfg.Stroke)
 
         btn.MouseEnter:Connect(function()
             tween(floatScale, { Scale = 1.08 }, 0.15)
