@@ -896,6 +896,8 @@ function lib:MakeWindow(cfg)
     local cam = Workspace.CurrentCamera
     if cam then
         table.insert(trash, cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            -- No reescalar mientras se escribe en un textbox (evita el salto al abrir el teclado)
+            if UserInputService:GetFocusedTextBox() then return end
             scaler.Scale = calcScale()
         end))
     end
