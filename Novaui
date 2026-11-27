@@ -1220,7 +1220,7 @@ function lib:MakeWindow(cfg)
         local image = mcfg.Image or mcfg.Icon or btnProps.Image or DEFAULT_MIN_BTN_IMAGE
         btnProps.Image = nil
         -- más pequeño: default 34 y lo limitamos para que no se agrande demasiado
-        local size = math.clamp(tonumber(mcfg.Size) or 34, 20, 40)
+        local size = math.clamp(tonumber(mcfg.Size) or 34, 20, 46)
 
         if floatBtn then floatBtn:Destroy() end
         local btn = mk("ImageButton", {
