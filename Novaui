@@ -1,4 +1,4 @@
--- NovaUI v2.1.8 (FIXED + Notify + ph.png + safeDisconnect) + Minimize pequeño + borde arcoíris
+-- NovaUI v3
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
@@ -72,7 +72,7 @@ function Bus:FireConnection(name, ...)
 end
 
 local lib = {
-    Info = { Version = "2.1.8" },
+    Info = { Version = "2.1.9" },
     Themes = {
         Darker = {
             gradient = sweep(rgb(8, 8, 10), rgb(12, 12, 14)),
@@ -2399,6 +2399,93 @@ function lib:MakeWindow(cfg)
                 end
             end
             return textbox
+        end
+
+        -- ===== Fila con imagen (foto de perfil, icono, etc.) =====
+        -- tab:AddImageParagraph({ Title = "...", Text = "...", Image = "rbxthumb://...", ImageSize = 36, Circle = true })
+        function tabObj:AddImageParagraph(icfg)
+            local title = field(icfg, 1, "Title", "Name") or ""
+            local desc = field(icfg, 2, "Text", "Description", "Desc")
+            local image = field(icfg, 3, "Image")
+            local size = math.clamp(tonumber(field(icfg, nil, "ImageSize")) or 36, 16, 80)
+            local circle = field(icfg, nil, "Circle") ~= false
+
+            local row2 = mk("Frame", {
+                Name = "Option",
+                Size = UDim2.new(1, 0, 0, size + 12),
+                LayoutOrder = nextOrder(),
+                Parent = page,
+            })
+            tag(row2, "Frame")
+            build("round", row2, 6)
+            build("outline", row2, "Stroke").Transparency = 0.5
+
+            local pic = mk("ImageLabel", {
+                Size = UDim2.fromOffset(size, size),
+                AnchorPoint = Vector2.new(0, 0.5),
+                Position = UDim2.new(0, 6, 0.5, 0),
+                ScaleType = Enum.ScaleType.Crop,
+                Parent = row2,
+            })
+            tag(pic, "Elevated", "BackgroundColor3")
+            build("round", pic, circle and size or 6)
+
+            local textX = size + 14
+            local titleL = build("caption", row2, {
+                Text = tostring(title),
+                Font = Enum.Font.GothamBold,
+                TextSize = 12,
+                Position = UDim2.fromOffset(textX, 0),
+                Size = UDim2.new(1, -(textX + 8), 0, 16),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            }, "Text")
+            local descL = build("caption", row2, {
+                Text = "",
+                TextSize = 10,
+                Position = UDim2.fromOffset(textX, 0),
+                Size = UDim2.new(1, -(textX + 8), 0, 14),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            }, "TextMuted")
+
+            local function layout()
+                local hasDesc = descL.Text ~= ""
+                descL.Visible = hasDesc
+                if hasDesc then
+                    titleL.Position = UDim2.new(0, textX, 0.5, -16)
+                    descL.Position = UDim2.new(0, textX, 0.5, 1)
+                else
+                    titleL.Position = UDim2.new(0, textX, 0.5, -8)
+                end
+            end
+
+            local function toImage(v)
+                if v == nil or v == "" then return "" end
+                if type(v) == "number" then return "rbxassetid://" .. math.floor(v) end
+                v = tostring(v)
+                if v:match("^rbx") then return v end
+                return resolveImage(v)
+            end
+
+            local item = finish(row2)
+            function item:SetTitle(v)
+                titleL.Text = tostring(v or "")
+            end
+            function item:SetDesc(v)
+                descL.Text = (type(v) == "string" and v:match("%S")) and v or ""
+                layout()
+            end
+            function item:SetImage(v)
+                pic.Image = toImage(v)
+            end
+            function item:Set(a, b, c)
+                if a ~= nil then item:SetTitle(a) end
+                if b ~= nil then item:SetDesc(b) end
+                if c ~= nil then item:SetImage(c) end
+            end
+
+            item:SetDesc(desc)
+            item:SetImage(image)
+            return item
         end
 
         function tabObj:AddDiscordInvite(icfg)
