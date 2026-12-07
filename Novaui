@@ -14,7 +14,7 @@ local MIN_W, MAX_W = 430, 1000
 local MIN_H, MAX_H = 200, 500
 local MIN_TAB, MAX_TAB = 135, 250
 local DEFAULT_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Quint)
-local DEFAULT_MIN_BTN_IMAGE = "https://raw.githubusercontent.com/67Studio/A/refs/heads/main/ph.png"
+local DEFAULT_MIN_BTN_IMAGE = "https://raw.githubusercontent.com/67Studio/A/refs/heads/main/67.png"
 local NOTIFY_SOUND_ID = "rbxassetid://12221967"
 
 local function rgb(r, g, b)
